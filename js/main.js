@@ -62,22 +62,6 @@ function initApp() {
   if (window.lucide && typeof window.lucide.createIcons === "function") {
     window.lucide.createIcons();
   }
-
-  // 5. DEEP LINKING TO INVESTIGATION
-  if (isDeepInv) {
-    setTimeout(() => {
-      const target = document.getElementById("featured-research");
-      if (target) {
-        const headerOffset = 90;
-        const targetRect = target.getBoundingClientRect();
-        const offsetPosition = window.scrollY + targetRect.top - headerOffset;
-        window.scrollTo({
-          top: Math.max(0, offsetPosition),
-          behavior: "smooth"
-        });
-      }
-    }, 150);
-  }
 }
 
 if (document.readyState === "loading") {
@@ -145,7 +129,19 @@ function renderHome(personal, selectedResults) {
   const headlineEl = document.getElementById("heroHeadline");
   if (headlineEl) headlineEl.textContent = `"${personal.headline}"`;
 
-  // Scholarly lead text and 4 explicit focus areas
+  const heroLeadEl = document.getElementById("heroLead");
+  if (heroLeadEl && personal.intro) {
+    heroLeadEl.textContent = personal.intro;
+  }
+
+  const heroInterestsEl = document.getElementById("heroInterests");
+  if (heroInterestsEl && Array.isArray(personal.interests)) {
+    heroInterestsEl.innerHTML = personal.interests.map(i => `
+      <span class="meta-dot-item font-semibold text-slate-900">${i}</span>
+    `).join("");
+  }
+
+  // Scholarly lead text and 4 explicit focus areas (fallback container if present)
   const introEl = document.getElementById("heroIntro");
   if (introEl) {
     introEl.innerHTML = `
@@ -163,18 +159,18 @@ function renderHome(personal, selectedResults) {
     `;
   }
 
-  // Selected Research Results: 2 Core Empirical Results (Semantic Colors: Green = 99.255%, Amber = ~83 min)
+  // Selected Research Results: 2 Core Empirical Results (Semantic Colors: Emerald = Pillar 2, Amber = Pillar 1)
   const snapshotContainer = document.getElementById("academicSnapshotContainer");
   if (snapshotContainer && selectedResults) {
     const res1 = selectedResults[0] || {
-      value: "99.255%",
-      label: "2D-Wavelet Intrusion Detection",
-      context: "Extra Trees accuracy on 2D Haar wavelet-derived network-flow representations under 10-fold stratified cross-validation."
+      value: "99.68%",
+      label: "Cross-Day Flow Classification (0.51% FPR)",
+      context: "Pruned 87 features to 58 and trained 12 classifiers on 399,997 Training-Day flows (plus fused Level-1 2D Haar) tested on 4 shared-benign Testing-Day views: 2D Haar + ET led recall (99.970–99.996%), while raw Min-Max SVM (99.680%) & 12-feature Lasso (99.652%) cut False Positives by 65.8% & 62.7%, with projected 0.1% prevalence precision of 15.28% (Lasso) vs. 6.31% (Haar)."
     };
     const res2 = selectedResults[1] || {
-      value: "~83 Min",
-      label: "Observed Early-Warning Signal",
-      context: "Observed anomalous curvature approximately 83 minutes (~5,000 seconds) prior to the observed volumetric peak on evaluated testing traffic traces (calibrated from 53 minutes on training data)."
+      value: "1.37% FPR",
+      label: "Causal EWS & Temporal Ordering Audit",
+      context: "Audited a CICDDoS2019 ODE-inspired residual monitor (N = 12,224): replacing label-concatenated central differences with chronological backward differencing traced early alerts to benign bursts & one-step look-ahead (lowest-tier FPR: 12.69% → 22.43%) and exposed +0.1315 ROC-AUC inflation from pre-abs calibration-mean subtraction. Compared monitor (61–67% recall, 12.19–22.43% FPR) vs. z-score (3.82%) & resetting CUSUM (1.37% FPR) at 41–45% recall (unmatched operating points)."
     };
 
     snapshotContainer.innerHTML = `
@@ -193,7 +189,7 @@ function renderHome(personal, selectedResults) {
         </div>
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-mono text-slate-500">
           <span class="font-medium text-slate-700">${personal.statusLine || 'Preparing for Fall 2027 MS/PhD Applications · Machine Learning & Intelligent Systems'}</span>
-          <span class="hidden sm:inline text-slate-400">Undergraduate Research Highlights</span>
+          <span class="hidden sm:inline text-slate-400">Empirical Preprint Highlights (CICDDoS2019)</span>
         </div>
       </div>
     `;
@@ -209,9 +205,9 @@ function renderResearchTrajectory(themes, futureDirections) {
   if (!listContainer || !themes || !detailPanel || !futureDirections) return;
 
   const exploringMap = [
-    ["SHAP feature attribution", "Model reliability evaluation", "Uncertainty quantification", "Robust representations"],
-    ["Neural ODEs", "Continuous-time state models", "Dynamical curvature analysis", "Early-warning detection"],
-    ["Privacy-preserving learning", "Robust feature representations", "Distributed network monitoring", "Adversarial robustness"]
+    ["0.1% base-rate precision", "False-positive control", "Compact Lasso selection", "Stage/permutation ablations"],
+    ["Uniform 1s causal EWS", "Resetting CUSUM & z-score", "Causality & look-ahead audits", "Heavy-tailed traffic dynamics"],
+    ["3-agent adversarial debate", "Automated Circuit Breakers", "Multi-hop GraphRAG (Neo4j)", "RSI-delta cost bounding"]
   ];
 
   function buildThemeDetailHtml(idx) {
@@ -468,25 +464,25 @@ function renderFeaturedResearch(projects, synthesis) {
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider hidden sm:inline">Investigation:</span>
             <div class="inline-flex p-0.5 rounded-xl bg-slate-100/90 border border-slate-200/80 shrink-0 gap-1" role="tablist" aria-label="Sticky Investigation Switcher">
-              <!-- Tab 1: ODE -->
+              <!-- Tab 1: Pillar 1 ODE EWS -->
               <button id="stickyTabOde" class="px-2.5 py-1 rounded-lg text-left transition transform hover:scale-105 duration-200 cursor-pointer flex flex-col justify-center ${isOde ? 'bg-white text-amber-950 shadow-sm font-semibold ring-2 ring-amber-500' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}" role="tab" aria-selected="${isOde}">
                 <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold">
                   <span class="w-1.5 h-1.5 rounded-full ${isOde ? 'bg-amber-600' : 'bg-transparent'}"></span>
-                  <span class="${isOde ? 'text-amber-900 font-bold' : 'text-slate-700'}">01 · ODE Early Warning</span>
+                  <span class="${isOde ? 'text-amber-900 font-bold' : 'text-slate-700'}">01 · Pillar 1 · EWS Audit</span>
                 </div>
                 <div class="pl-3 text-[9px] font-mono ${isOde ? 'text-amber-800 font-bold' : 'text-slate-400 font-medium'}">
-                  ~83 min Lead Time
+                  Causality · 1.37–3.82% Ref FPR
                 </div>
               </button>
 
-              <!-- Tab 2: Wavelet -->
+              <!-- Tab 2: Pillar 2 Flow Classification & Wavelet -->
               <button id="stickyTabWavelet" class="px-2.5 py-1 rounded-lg text-left transition transform hover:scale-105 duration-200 cursor-pointer flex flex-col justify-center ${isWavelet ? 'bg-white text-sky-950 shadow-sm font-semibold ring-2 ring-sky-500' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'}" role="tab" aria-selected="${isWavelet}">
                 <div class="flex items-center gap-1.5 text-[11px] font-mono font-bold">
                   <span class="w-1.5 h-1.5 rounded-full ${isWavelet ? 'bg-sky-600' : 'bg-transparent'}"></span>
-                  <span class="${isWavelet ? 'text-sky-900 font-bold' : 'text-slate-700'}">02 · Spatial Wavelet IDS</span>
+                  <span class="${isWavelet ? 'text-sky-900 font-bold' : 'text-slate-700'}">02 · Pillar 2 · 2D Haar & ML</span>
                 </div>
                 <div class="pl-3 text-[9px] font-mono ${isWavelet ? 'text-emerald-700 font-bold' : 'text-slate-400 font-medium'}">
-                  99.255% Accuracy
+                  99.68% SVM · 99.996% Haar Rec
                 </div>
               </button>
             </div>
@@ -497,14 +493,14 @@ function renderFeaturedResearch(projects, synthesis) {
             <div class="flex items-center gap-1 shrink-0" id="stickyStageButtons">
               ${isOde ? `
                 <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="0">01 Signals</button>
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="1">02 ODE</button>
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="2">03 Residual</button>
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="3">04 Warning</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="1">02 Residual</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="2">03 Causality</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="3">04 Benchmark</button>
               ` : `
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="0">01 Features</button>
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="1">02 Matrix</button>
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="2">03 Wavelet</button>
-                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="3">04 Classification</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="0">01 Cleaning</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="1">02 2D Haar</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="2">03 Benchmark</button>
+                <button class="sticky-stage-btn px-2 py-0.5 rounded text-[10px] font-mono border transition cursor-pointer" data-stage="3">04 Trade-Offs</button>
               `}
             </div>
             <div class="h-3.5 w-[1px] bg-slate-200 shrink-0"></div>
@@ -522,24 +518,24 @@ function renderFeaturedResearch(projects, synthesis) {
           <span class="text-slate-300">/</span>
           <span class="text-slate-700 font-semibold">Investigation 0${currentInvestigation}</span>
           <span class="text-slate-300">/</span>
-          <span class="font-semibold ${isOde ? 'text-amber-800' : 'text-sky-800'}">${isOde ? 'Second-Order ODE Early Warning' : 'Spatial 2D-Wavelet Transform'}</span>
+          <span class="font-semibold ${isOde ? 'text-amber-800' : 'text-sky-800'}">${isOde ? 'Pillar 1 · ODE-Inspired EWS & Temporal Causality' : 'Pillar 2 · Cross-Day Flow Classification & 2D Haar'}</span>
         </div>
 
         <!-- Dedicated Prominent Investigation Switcher ABOVE Research Content -->
         <div id="investigationSelectorSection" class="space-y-2">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs font-mono">
             <span class="text-slate-500 uppercase tracking-wider font-bold">Select Investigation To Explore</span>
-            <span class="text-slate-400">Two Complementary Studies · Proactive Precursor Warning → Spatial Classification</span>
+            <span class="text-slate-400">Dual-Pillar CICDDoS2019 Evaluation · Temporal Causality → Flow Representation Trade-Offs</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4" role="tablist" aria-label="Investigation Selection">
-            <!-- Card 01: Investigation 01 (ODE) -->
+            <!-- Card 01: Investigation 01 (Pillar 1: ODE EWS & Temporal Causality) -->
             <button id="invCard1" class="group text-left p-5 sm:p-6 rounded-2xl cursor-pointer border flex flex-col justify-between space-y-4 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none ${isOde ? 'bg-amber-50/60 border-amber-500 shadow-sm ring-1 ring-amber-400/40' : 'bg-white border-slate-200/80 hover:border-amber-400/60 hover:bg-amber-50/20'}" role="tab" aria-selected="${isOde}">
               <div class="space-y-2.5 w-full">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="font-mono font-bold text-xs ${isOde ? 'text-amber-800 bg-amber-100/90' : 'text-slate-500 bg-slate-100 group-hover:bg-amber-100 group-hover:text-amber-800 transition'} px-2 py-0.5 rounded">01</span>
-                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold ${isOde ? 'text-amber-800' : 'text-slate-500 group-hover:text-amber-900 transition'}">Investigation 01 · Dynamical Early Warning</span>
+                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold ${isOde ? 'text-amber-800' : 'text-slate-500 group-hover:text-amber-900 transition'}">Investigation 01 · Pillar 1 (EWS)</span>
                   </div>
                   ${isOde ? `
                     <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-amber-900 bg-white px-2.5 py-0.5 rounded-full border border-amber-200 shadow-2xs">
@@ -555,17 +551,17 @@ function renderFeaturedResearch(projects, synthesis) {
                 </div>
 
                 <h3 class="font-serif font-bold text-xl sm:text-2xl text-slate-900 group-hover:text-amber-950 transition leading-snug">
-                  Second-Order ODE Early Warning for Network Attacks
+                  ODE-Inspired Residual EWS & Temporal Causality Audit
                 </h3>
 
                 <p class="text-xs sm:text-sm font-mono text-slate-600">
-                  Can network dynamics reveal an attack before the attack becomes obvious? Modeling benign dynamics to detect precursors.
+                  Contrasting label-concatenated central vs. chronological backward differencing (N = 12,224), ROC-AUC artifacts, and CUSUM / z-score monitors.
                 </p>
               </div>
 
               <div class="pt-3 border-t ${isOde ? 'border-amber-200/70' : 'border-slate-100 group-hover:border-amber-200/60 transition'} flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
                 <div class="text-xs font-mono font-bold text-amber-800">
-                  ~83 min Lead Time · IIT Dhanbad & FTCCI
+                  1.37–3.82% Ref FPR · IIT Dhanbad & FTCCI
                 </div>
                 <div class="text-xs font-mono font-semibold px-3 py-1.5 rounded-xl transition ${isOde ? 'bg-amber-600 text-white shadow-2xs self-start sm:self-auto' : 'bg-slate-100 text-slate-700 group-hover:bg-amber-600 group-hover:text-white group-hover:shadow-sm self-start sm:self-auto'}">
                   ${isOde ? 'Viewing Investigation 01' : 'Inspect Investigation 01 →'}
@@ -573,13 +569,13 @@ function renderFeaturedResearch(projects, synthesis) {
               </div>
             </button>
 
-            <!-- Card 02: Investigation 02 (Wavelet) -->
+            <!-- Card 02: Investigation 02 (Pillar 2: Cross-Day Classification & 2D Haar) -->
             <button id="invCard2" class="group text-left p-5 sm:p-6 rounded-2xl cursor-pointer border flex flex-col justify-between space-y-4 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none ${isWavelet ? 'bg-sky-50/60 border-sky-500 shadow-sm ring-1 ring-sky-400/40' : 'bg-white border-slate-200/80 hover:border-sky-400/60 hover:bg-sky-50/20'}" role="tab" aria-selected="${isWavelet}">
               <div class="space-y-2.5 w-full">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <span class="font-mono font-bold text-xs ${isWavelet ? 'text-sky-700 bg-sky-100/90' : 'text-slate-500 bg-slate-100 group-hover:bg-sky-100 group-hover:text-sky-800 transition'} px-2 py-0.5 rounded">02</span>
-                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold ${isWavelet ? 'text-sky-800' : 'text-slate-500 group-hover:text-sky-900 transition'}">Investigation 02 · Spatial Representation</span>
+                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold ${isWavelet ? 'text-sky-800' : 'text-slate-500 group-hover:text-sky-900 transition'}">Investigation 02 · Pillar 2 (ML)</span>
                   </div>
                   ${isWavelet ? `
                     <span class="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-sky-800 bg-white px-2.5 py-0.5 rounded-full border border-sky-200 shadow-2xs">
@@ -595,17 +591,17 @@ function renderFeaturedResearch(projects, synthesis) {
                 </div>
 
                 <h3 class="font-serif font-bold text-xl sm:text-2xl text-slate-900 group-hover:text-sky-950 transition leading-snug">
-                  Spatial 2D-Wavelet Transform for Network Intrusion Detection
+                  Cross-Day Flow Classification & 2D Haar Benchmark
                 </h3>
 
                 <p class="text-xs sm:text-sm font-mono text-slate-600">
-                  Can spatial-frequency representations improve classification once traffic is observed? 58 features → 8×8 matrix → 2D Haar DWT → Extra Trees.
+                  12 classifiers × 3 normalizers × 7 selectors vs. 8×8 2D Haar DWT across 70.4M CICDDoS2019 flows; recall–FPR & 0.1% prevalence trade-offs.
                 </p>
               </div>
 
               <div class="pt-3 border-t ${isWavelet ? 'border-sky-200/70' : 'border-slate-100 group-hover:border-sky-200/60 transition'} flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
                 <div class="text-xs font-mono font-bold text-emerald-700">
-                  99.255% Accuracy · INEX 2024 Silver Medal
+                  99.68% SVM · 99.996% Haar Rec · INEX Silver
                 </div>
                 <div class="text-xs font-mono font-semibold px-3 py-1.5 rounded-xl transition ${isWavelet ? 'bg-sky-600 text-white shadow-2xs self-start sm:self-auto' : 'bg-slate-100 text-slate-700 group-hover:bg-sky-600 group-hover:text-white group-hover:shadow-sm self-start sm:self-auto'}">
                   ${isWavelet ? 'Viewing Investigation 02' : 'Inspect Investigation 02 →'}
@@ -621,21 +617,15 @@ function renderFeaturedResearch(projects, synthesis) {
           <div id="activeInvestigationHeader" class="pb-4 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <span id="activeInvestigationWording" class="text-xs font-mono font-bold uppercase tracking-wider ${isOde ? 'text-amber-800' : 'text-sky-800'}">
-                Investigation 0${currentInvestigation} · ${isOde ? 'Dynamical Early Warning' : 'Spatial Representation'}
+                Investigation 0${currentInvestigation} · ${isOde ? 'Pillar 1 · Temporal Causality & EWS' : 'Pillar 2 · Cross-Day ML & 2D Haar'}
               </span>
             </div>
             <h3 class="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mt-1 leading-snug">
               ${currentProj.title}
             </h3>
-            ${isWavelet ? `
-              <p class="text-xs sm:text-sm text-slate-600 mt-2 font-sans leading-relaxed">
-                Transforming selected network-flow features into a structured spatial-frequency representation for supervised DDoS/traffic classification.
-              </p>
-            ` : `
-              <p class="text-xs sm:text-sm text-slate-600 mt-2 font-sans leading-relaxed">
-                Modeling benign network dynamics with second-order ODEs to establish residual warning thresholds for precursor detection.
-              </p>
-            `}
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 font-sans leading-relaxed">
+              ${currentProj.tagline}
+            </p>
           </div>
 
           <!-- Central Scientific Question Callout -->
@@ -668,15 +658,13 @@ function renderFeaturedResearch(projects, synthesis) {
             ${isWavelet ? `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Evidence</span>
                     <span class="text-slate-300">·</span>
-                    <span class="text-slate-600 text-[11px]">58 selected features · 2D Haar decomposition · 10-fold stratified evaluation · 10 classifiers evaluated</span>
+                    <span class="text-slate-600 text-[11px]">87→58 pruned features · 399,997 Train flows · fused Level-1 2D Haar (6-feat dup, [0,255], CSV-order 8×8 reshape) · 4 shared-benign views</span>
                   </div>
-                  <div class="flex items-center gap-2 text-xs font-mono">
-                    <span class="font-semibold text-emerald-700">Result: Extra Trees · 99.255%</span>
-                    <span class="text-slate-300">·</span>
-                    <span class="text-slate-500">Highest observed across evaluated models</span>
+                  <div class="flex items-center gap-2 text-xs font-mono flex-wrap">
+                    <span class="font-semibold text-emerald-700">Trade-Off: 2D Haar + ET led recall (99.970–99.996%) · Raw SVM (−65.8% FP) & 12-feat Lasso (−62.7% FP) · 0.1% PPV: 15.28% vs. 6.31%</span>
                   </div>
                 </div>
               </div>
@@ -687,10 +675,10 @@ function renderFeaturedResearch(projects, synthesis) {
                   <div class="space-y-1.5 max-w-xl">
                     <div class="flex items-center gap-2">
                       <span class="text-[10px] font-mono uppercase font-bold tracking-wider text-sky-900 bg-sky-200/80 px-2 py-0.5 rounded">
-                        Continuation · Interactive Research System
+                        Continuation · Interactive Research Prototype
                       </span>
                       <span class="text-slate-300">·</span>
-                      <span class="text-[11px] font-mono text-slate-600 font-medium">Spatial 2D-Wavelet IDS (99.255%)</span>
+                      <span class="text-[11px] font-mono text-slate-600 font-medium">Fused 2D Haar + Extra Trees (99.970–99.996% Recall)</span>
                     </div>
 
                     <div class="font-serif font-bold text-base sm:text-lg text-slate-900">
@@ -698,12 +686,12 @@ function renderFeaturedResearch(projects, synthesis) {
                     </div>
 
                     <p class="text-xs font-mono text-slate-600 leading-relaxed font-sans">
-                      Explore the live interactive system for 2D Haar wavelet spatial decomposition, multi-subband feature mapping (LL, LH, HL, HH), and real-time Extra Trees DDoS classification.
+                      Explore the live prototype demonstrating CSV-order 8×8 flow-feature reshaping, 2D Haar wavelet subband decomposition (LL, LH, HL, HH), and Extra Trees binary DDoS classification.
                     </p>
                   </div>
 
                   <a id="ddosAccessInteractiveBtn" href="https://detect-ddos.onrender.com" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl font-mono text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 shrink-0 bg-sky-600 hover:bg-sky-700 text-white shadow-sm hover:shadow group focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none">
-                    <span>Access Interactive System →</span>
+                    <span>Access Live System →</span>
                     <i data-lucide="external-link" class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                   </a>
                 </div>
@@ -711,15 +699,15 @@ function renderFeaturedResearch(projects, synthesis) {
             ` : `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-1">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">Evidence</span>
                     <span class="text-slate-300">·</span>
-                    <span class="text-slate-600 text-[11px]">Flow Packets/s + Flow Bytes/s · first/second-order dynamics · benign ODE identification · residual-based thresholding · ≈83 min lead time (testing data)</span>
+                    <span class="text-slate-600 text-[11px]">CICDDoS2019 (N = 12,224) · chronological backward differencing (lowest-tier FPR 12.69% → 22.43%) · +0.1315 ROC-AUC artifact</span>
                   </div>
-                  <div class="flex items-center gap-2 text-xs font-mono">
-                    <span class="font-semibold text-amber-800">Result: Precursor alert ≈83 min prior to volumetric peak (testing data)</span>
+                  <div class="flex items-center gap-2 text-xs font-mono flex-wrap">
+                    <span class="font-semibold text-amber-800">Comparison: Monitor (61–67% recall, 12.19–22.43% FPR) vs. z-score (3.82%) & resetting CUSUM (1.37% FPR) at 41–45% recall (unmatched)</span>
                     <span class="text-slate-300">·</span>
-                    <span class="text-slate-500">IIT Dhanbad (DPA-NS 2025) & FTCCI IITEX 2025</span>
+                    <span class="text-slate-500">Zenodo · DPANS & IITEX 2025</span>
                   </div>
                 </div>
               </div>
@@ -730,10 +718,10 @@ function renderFeaturedResearch(projects, synthesis) {
                   <div class="space-y-1.5 max-w-xl">
                     <div class="flex items-center gap-2">
                       <span class="text-[10px] font-mono uppercase font-bold tracking-wider text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">
-                        Continuation · Interactive Research System
+                        Continuation · Interactive Research Prototype
                       </span>
                       <span class="text-slate-300">·</span>
-                      <span class="text-[11px] font-mono text-slate-600 font-medium">ODE Early-Warning Signals (EWS)</span>
+                      <span class="text-[11px] font-mono text-slate-600 font-medium">ODE-Inspired Residual Monitor (EWS)</span>
                     </div>
 
                     <div class="font-serif font-bold text-base sm:text-lg text-slate-900">
@@ -741,12 +729,12 @@ function renderFeaturedResearch(projects, synthesis) {
                     </div>
 
                     <p class="text-xs font-mono text-slate-600 leading-relaxed font-sans">
-                      Explore the live interactive simulation harness for second-order differential equation dynamics, synthetic telemetry injection, and real-time precursor curvature thresholding.
+                      Explore the live prototype for second-order ODE-inspired packet/byte residual dynamics, standardized scoring tiers (Low / Medium / High), and traffic rate simulation.
                     </p>
                   </div>
 
                   <a id="ewsAccessInteractiveBtn" href="https://ddos-ews.onrender.com" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl font-mono text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 shrink-0 bg-amber-600 hover:bg-amber-700 text-white shadow-sm hover:shadow group focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none">
-                    <span>Access Interactive System →</span>
+                    <span>Access Live System →</span>
                     <i data-lucide="external-link" class="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                   </a>
                 </div>
@@ -764,23 +752,23 @@ function renderFeaturedResearch(projects, synthesis) {
                   </span>
                   <span class="text-slate-300">·</span>
                   <span class="text-[11px] font-mono text-slate-500 font-medium">
-                    ${isOde ? 'Continuous 2nd-Order ODE (~83 min Lead)' : 'Spatial 2D-Wavelet Transform (99.255%)'}
+                    ${isOde ? 'Pillar 1 · Temporal Causality & EWS Audit' : 'Pillar 2 · Cross-Day ML & 2D Haar Benchmark'}
                   </span>
                 </div>
 
                 <div class="font-serif font-bold text-base sm:text-lg text-slate-900">
-                  ${isOde ? 'Next Investigation: 02 · Spatial 2D-Wavelet IDS' : 'Next Investigation: 01 · ODE Early Warning Signals'}
+                  ${isOde ? 'Next Investigation: 02 · Cross-Day Flow Classification & 2D Haar' : 'Next Investigation: 01 · ODE-Inspired EWS & Temporal Causality'}
                 </div>
 
                 <p class="text-xs font-mono text-slate-600">
                   ${isOde 
-                    ? '58 features → 8×8 spatial matrix → 2D Haar DWT → Extra Trees (99.255% accuracy)' 
-                    : 'Continuous dynamics → rate-of-change curvature → observed precursor signal (~83 min lead time)'}
+                    ? '12 classifiers × 3 normalizers × 7 selectors vs. 8×8 2D Haar DWT · 99.68% SVM & 12-feat Lasso LR vs. 99.996% Haar Recall' 
+                    : 'Chronological backward differencing · benign-burst & look-ahead audit · CUSUM (1.37% FPR) vs. residual transfer'}
                 </p>
               </div>
 
               <button id="nextInvCtaBtn" class="px-5 py-3 rounded-xl font-mono text-xs font-bold transition cursor-pointer flex items-center justify-center gap-2 shrink-0 ${isOde ? 'bg-sky-600 hover:bg-sky-700 text-white shadow-sm hover:shadow' : 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm hover:shadow'}">
-                <span>${isOde ? 'Explore Investigation 02 · Spatial Wavelet IDS →' : '← Return to Investigation 01 · ODE Early Warning'}</span>
+                <span>${isOde ? 'Explore Investigation 02 · Pillar 2 Benchmark →' : '← Return to Investigation 01 · Pillar 1 Audit'}</span>
               </button>
             </div>
           </div>
@@ -790,41 +778,41 @@ function renderFeaturedResearch(projects, synthesis) {
         <div class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-xs">
           <div class="flex items-center justify-between text-[11px] font-mono mb-3 border-b border-slate-100 pb-2">
             <span class="text-slate-500 uppercase tracking-wider font-bold">Comparative Research Matrix</span>
-            <span class="text-slate-400">Two Complementary Studies · Cross-Investigation Analysis</span>
+            <span class="text-slate-400">Dual-Pillar CICDDoS2019 Evaluation · Cross-Investigation Analysis</span>
           </div>
           <table class="w-full text-left text-xs font-sans border-collapse">
             <thead>
               <tr class="text-[10px] font-mono uppercase tracking-wider border-b border-slate-100 text-slate-400">
                 <th class="pb-2 pr-3 font-semibold w-1/5">Dimension</th>
-                <th class="pb-2 px-3 font-semibold text-amber-800 w-2/5">Investigation 01 · Continuous ODE</th>
-                <th class="pb-2 pl-3 font-semibold text-sky-800 w-2/5">Investigation 02 · Spatial Wavelet</th>
+                <th class="pb-2 px-3 font-semibold text-amber-800 w-2/5">Pillar 1 · ODE-Inspired EWS Audit</th>
+                <th class="pb-2 pl-3 font-semibold text-sky-800 w-2/5">Pillar 2 · Cross-Day ML & 2D Haar</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-600">
               <tr>
-                <td class="py-2 pr-3 font-mono font-medium text-slate-700">Research Domain</td>
-                <td class="py-2 px-3 text-slate-900 font-medium">Continuous dynamics & state acceleration</td>
-                <td class="py-2 pl-3 text-slate-900 font-medium">Spatial representation & frequency sub-bands</td>
+                <td class="py-2 pr-3 font-mono font-medium text-slate-700">Evaluation Focus</td>
+                <td class="py-2 px-3 text-slate-900 font-medium">Temporal causality, scoring artifacts & change-point monitoring</td>
+                <td class="py-2 pl-3 text-slate-900 font-medium">Feature representations, normalization & recall–FPR trade-offs</td>
               </tr>
               <tr>
                 <td class="py-2 pr-3 font-mono font-medium text-slate-700">Core Methodology</td>
-                <td class="py-2 px-3 text-slate-700">2nd-order ODE rate-of-change curvature formulation</td>
-                <td class="py-2 pl-3 text-slate-700">8×8 matrix reshaping + 2D Haar DWT + Extra Trees</td>
+                <td class="py-2 px-3 text-slate-700">Zero-intercept 2nd-order OLS residual model vs. causal volume z-score, EWMA & resetting CUSUM</td>
+                <td class="py-2 pl-3 text-slate-700">Fused Level-1 2D Haar (6-feat dup, [0,255], CSV-order 8×8 reshape) vs. 12 classifiers × 3 normalizers × 7 selectors</td>
               </tr>
               <tr>
-                <td class="py-2 pr-3 font-mono font-medium text-slate-700">Input Telemetry</td>
-                <td class="py-2 px-3 text-slate-700">Aggregated packet arrival rate y(t)</td>
-                <td class="py-2 pl-3 text-slate-700">58 selected bidirectional network-flow attributes</td>
+                <td class="py-2 pr-3 font-mono font-medium text-slate-700">Dataset & Telemetry</td>
+                <td class="py-2 px-3 text-slate-700">N = 12,224 Testing-Day populated observations (packet & byte rates, 09:18–17:36)</td>
+                <td class="py-2 pl-3 text-slate-700">87 → 58 pruned features · 399,997 Train flows · 4 shared-benign Testing-Day views (112,611 flows each)</td>
               </tr>
               <tr>
-                <td class="py-2 pr-3 font-mono font-medium text-slate-700">Operational Target</td>
-                <td class="py-2 px-3 text-slate-700">Early-warning signal before volumetric saturation</td>
-                <td class="py-2 pl-3 text-slate-700">High-accuracy multi-class signature classification</td>
+                <td class="py-2 pr-3 font-mono font-medium text-slate-700">Operational Finding</td>
+                <td class="py-2 px-3 text-slate-700">Early alerts trace to benign bursts & t+1 look-ahead; pre-abs μ_CR subtraction inflates ROC-AUC (+0.1315)</td>
+                <td class="py-2 pl-3 text-slate-700">Shared-benign fused pipeline motivates stage/permutation ablations; 0.1% prevalence: Lasso 15.28% vs. Haar 6.31%</td>
               </tr>
               <tr>
                 <td class="py-2 pr-3 font-mono font-medium text-slate-700">Key Empirical Result</td>
-                <td class="py-2 px-3 font-mono font-bold text-amber-800">~83 min observed lead time (testing data · IIT Dhanbad / FTCCI)</td>
-                <td class="py-2 pl-3 font-mono font-bold text-emerald-700">99.255% accuracy (INEX 2024 Silver Medal)</td>
+                <td class="py-2 px-3 font-mono font-bold text-amber-800">CUSUM (1.37% FPR) & Z-Score (3.82%) @ 41–45% rec vs. Residual (12.19–22.43%) @ 61–67% rec (unmatched)</td>
+                <td class="py-2 pl-3 font-mono font-bold text-emerald-700">Haar+ET 99.970–99.996% Rec · SVM (−65.8% FP, 99.680%) · 12-feat Lasso (−62.7% FP, 99.652%)</td>
               </tr>
             </tbody>
           </table>
@@ -834,51 +822,34 @@ function renderFeaturedResearch(projects, synthesis) {
         <div class="space-y-4 pt-2">
           <div class="flex items-center gap-2 text-xs font-mono text-slate-500 uppercase tracking-wider font-semibold">
             <i data-lucide="git-merge" class="w-4 h-4 text-sky-600"></i>
-            <span>${synthesis ? synthesis.headline : "Potential Integrated Architecture"}</span>
+            <span>${synthesis ? synthesis.headline : "Dual-Pillar Operational Synthesis"}</span>
             <span class="text-slate-400">·</span>
-            <span class="text-slate-500 font-normal lowercase">${synthesis ? synthesis.sublabel : "synthesizing continuous ODEs & spatial wavelets"}</span>
+            <span class="text-slate-500 font-normal lowercase">${synthesis ? synthesis.sublabel : "empirical takeaways from cross-day evaluation"}</span>
           </div>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans max-w-4xl">
             ${synthesis ? synthesis.summary : ""}
           </p>
 
-          <!-- Unboxed connected flow cards -->
+          <!-- Unboxed connected flow cards (rendered from portfolio-data.js) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
-            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] font-mono font-bold text-amber-800">
-                <span>01 CONTINUOUS MONITORING</span>
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-slate-900">Time-Domain Precursor</div>
-              <p class="text-xs text-slate-500 leading-relaxed font-sans">Second-order ODE rate-of-change curvature tracking subtle preparatory anomalies.</p>
-            </div>
-
-            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] font-mono font-bold text-amber-800">
-                <span>02 PRECURSOR TRIGGER</span>
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-slate-900">Early-Warning Signal</div>
-              <p class="text-xs text-slate-500 leading-relaxed font-sans">Inflection alert (~83 min lead time on testing data) triggering elevated flow telemetry capture.</p>
-            </div>
-
-            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] font-mono font-bold text-sky-800">
-                <span>03 SPATIAL TRANSFORMATION</span>
-                <span class="w-2 h-2 rounded-full bg-sky-600"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-slate-900">2D-Wavelet Sub-Bands</div>
-              <p class="text-xs text-slate-500 leading-relaxed font-sans">8×8 spatial matrix decomposed into LL, LH, HL, and HH frequency sub-bands.</p>
-            </div>
-
-            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] font-mono font-bold text-emerald-800">
-                <span>04 CLASSIFIER INFERENCE</span>
-                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              </div>
-              <div class="font-serif font-bold text-sm text-slate-900">Extra Trees (99.255%)</div>
-              <p class="text-xs text-slate-500 leading-relaxed font-sans">Supervised classification distinguishing attack signatures from benign flows.</p>
-            </div>
+            ${(synthesis && synthesis.flowSteps ? synthesis.flowSteps : []).map((fs, idx) => {
+              const colors = [
+                { text: 'text-amber-800', dot: 'bg-amber-500' },
+                { text: 'text-amber-800', dot: 'bg-amber-500' },
+                { text: 'text-sky-800', dot: 'bg-sky-600' },
+                { text: 'text-emerald-800', dot: 'bg-emerald-600' }
+              ][idx] || { text: 'text-sky-800', dot: 'bg-sky-600' };
+              return `
+                <div class="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-1.5">
+                  <div class="flex items-center justify-between text-[10px] font-mono font-bold ${colors.text}">
+                    <span>${fs.step}</span>
+                    <span class="w-2 h-2 rounded-full ${colors.dot}"></span>
+                  </div>
+                  <div class="font-serif font-bold text-sm text-slate-900">${fs.title}</div>
+                  <p class="text-xs text-slate-500 leading-relaxed font-sans">${fs.desc}</p>
+                </div>
+              `;
+            }).join("")}
           </div>
         </div>
       </div>
@@ -987,26 +958,26 @@ function renderExperienceAndSystems(experience, appliedProjects, technicalStack)
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-sans">${exp.description}</p>
 
           ${hasDiagram ? `
-            <!-- Pulse Market Signal & Alert Engine Pipeline Architecture -->
+            <!-- PulseSignals 3-Agent Adversarial LLM Pipeline Architecture -->
             <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 my-3 shadow-2xs">
-              <div class="text-[10px] font-mono text-slate-400 uppercase tracking-wider font-semibold mb-3 border-b border-slate-200/60 pb-1.5 flex items-center justify-between">
-                <span>Signal Processing & Real-Time Alert Engine</span>
-                <span class="text-slate-500 font-medium">Pipeline Architecture</span>
+              <div class="text-[10px] font-mono text-slate-500 uppercase tracking-wider font-semibold mb-3 border-b border-slate-200/60 pb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <span>PulseSignals · 3-Agent Adversarial LLM Architecture</span>
+                <span class="text-sky-800 font-semibold">Real-Time Streams (100+ Assets) · RSI-Delta Cache (~$70/mo)</span>
               </div>
               <div class="flex flex-col items-center max-w-xl mx-auto space-y-2 py-1">
-                <!-- Top 3 Parallel Inputs -->
+                <!-- Top 3 Adversarial Agents -->
                 <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full text-center">
-                  <div class="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-center">
-                    <span class="text-[10px] sm:text-xs font-mono font-bold text-slate-800">SENTIMENT</span>
-                    <span class="text-[9px] sm:text-[10px] font-mono text-slate-500 font-medium">ANALYSIS</span>
+                  <div class="p-2 sm:p-2.5 rounded-xl bg-white border border-emerald-200/90 shadow-2xs flex flex-col justify-center">
+                    <span class="text-[10px] sm:text-xs font-mono font-bold text-emerald-900">BULL</span>
+                    <span class="text-[9px] sm:text-[10px] font-mono text-slate-500 font-medium">ANALYST</span>
                   </div>
-                  <div class="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-center">
-                    <span class="text-[10px] sm:text-xs font-mono font-bold text-slate-800">CONSENSUS</span>
-                    <span class="text-[9px] sm:text-[10px] font-mono text-slate-500 font-medium">ENGINE</span>
+                  <div class="p-2 sm:p-2.5 rounded-xl bg-white border border-rose-200/90 shadow-2xs flex flex-col justify-center">
+                    <span class="text-[10px] sm:text-xs font-mono font-bold text-rose-900">BEAR</span>
+                    <span class="text-[9px] sm:text-[10px] font-mono text-slate-500 font-medium">AUDITOR</span>
                   </div>
-                  <div class="p-2 sm:p-2.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex flex-col justify-center">
-                    <span class="text-[10px] sm:text-xs font-mono font-bold text-slate-800">RISK</span>
-                    <span class="text-[9px] sm:text-[10px] font-mono text-slate-500 font-medium">SCORING</span>
+                  <div class="p-2 sm:p-2.5 rounded-xl bg-white border border-sky-200/90 shadow-2xs flex flex-col justify-center">
+                    <span class="text-[10px] sm:text-xs font-mono font-bold text-sky-900">CONSENSUS</span>
+                    <span class="text-[9px] sm:text-[10px] font-mono text-slate-500 font-medium">ARBITRATOR</span>
                   </div>
                 </div>
 
@@ -1017,10 +988,11 @@ function renderExperienceAndSystems(experience, appliedProjects, technicalStack)
                   <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-slate-400 -mt-0.5"></i>
                 </div>
 
-                <!-- Middle Converged Node: MARKET SIGNAL -->
+                <!-- Middle Verification Gate: AUTOMATED CIRCUIT BREAKER -->
                 <div class="w-full flex justify-center">
-                  <div class="px-5 py-2 rounded-xl bg-sky-50 border border-sky-300/80 text-center shadow-2xs">
-                    <span class="text-xs sm:text-sm font-mono font-bold text-sky-900 tracking-wider">MARKET SIGNAL</span>
+                  <div class="px-5 py-2 rounded-xl bg-amber-50 border border-amber-300/90 text-center shadow-2xs">
+                    <span class="text-xs sm:text-sm font-mono font-bold text-amber-900 tracking-wider block">AUTOMATED CIRCUIT BREAKER</span>
+                    <span class="text-[9.5px] font-mono text-amber-800">Halts automated output under unresolved inter-agent conflict</span>
                   </div>
                 </div>
 
@@ -1030,10 +1002,11 @@ function renderExperienceAndSystems(experience, appliedProjects, technicalStack)
                   <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-sky-600 -mt-0.5"></i>
                 </div>
 
-                <!-- Final Output: REAL-TIME ALERT -->
+                <!-- Final Output: PULSESIGNALS STREAM -->
                 <div class="w-full flex justify-center">
-                  <div class="px-5 py-2 rounded-xl bg-emerald-50 border border-emerald-300/80 text-center shadow-2xs">
-                    <span class="text-xs sm:text-sm font-mono font-bold text-emerald-900 tracking-wider">REAL-TIME ALERT</span>
+                  <div class="px-5 py-2 rounded-xl bg-sky-50 border border-sky-300/80 text-center shadow-2xs">
+                    <span class="text-xs sm:text-sm font-mono font-bold text-sky-900 tracking-wider block">PULSESIGNALS DELIVERY</span>
+                    <span class="text-[9.5px] font-mono text-sky-800">200+ Early-Access Users · RSI-Delta Cached (~$70/mo)</span>
                   </div>
                 </div>
               </div>
@@ -1184,10 +1157,7 @@ function renderResearchOutput(output) {
           if (p.result && p.result.includes("Silver Medal")) {
             badgeColor = "bg-emerald-50 text-emerald-800 border border-emerald-200/70";
             badgeIcon = "award";
-          } else if (p.result && (p.result.includes("83-Minute") || p.result.includes("83 Min"))) {
-            badgeColor = "bg-amber-50 text-amber-900 border border-amber-200/70";
-            badgeIcon = "activity";
-          } else if (p.result && (p.result.includes("Research Square") || p.result.includes("Preprint"))) {
+          } else if (p.result && (p.result.includes("Zenodo") || p.result.includes("Preprint"))) {
             badgeColor = "bg-sky-50 text-sky-800 border border-sky-300 font-semibold";
             badgeIcon = "file-text";
           } else if (p.result && p.result.includes("Presentation")) {
@@ -1198,7 +1168,12 @@ function renderResearchOutput(output) {
             badgeIcon = "file-edit";
           }
 
-          const venueIcon = (i === 0) ? "award" : (p.link || (p.result && p.result.includes("Preprint")) ? "file-text" : "presentation");
+          let venueIcon = "presentation";
+          if (p.result && p.result.includes("Silver Medal")) {
+            venueIcon = "award";
+          } else if (p.link || (p.result && p.result.includes("Preprint"))) {
+            venueIcon = "file-text";
+          }
 
           return `
             <div class="timeline-milestone pb-6 ${i !== output.length - 1 ? 'border-b border-slate-100' : ''}">
@@ -1221,9 +1196,14 @@ function renderResearchOutput(output) {
                   </span>
                 </div>
 
-                <!-- Title & Venue -->
+                <!-- Title, Authors & Venue -->
                 <div>
                   <h4 class="font-serif font-bold text-lg sm:text-xl text-slate-900 leading-snug">${p.title}</h4>
+                  ${p.authors ? `
+                    <div class="text-xs font-mono text-slate-700 font-medium mt-0.5">
+                      ${p.authors}
+                    </div>
+                  ` : ''}
                   <div class="text-xs sm:text-sm text-slate-500 font-serif italic mt-0.5 flex items-center gap-1.5">
                     <i data-lucide="${venueIcon}" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
                     <span>${p.venue}</span>
@@ -1235,12 +1215,20 @@ function renderResearchOutput(output) {
                   ${p.summary}
                 </p>
 
-                ${p.link ? `
-                  <div class="pt-2">
-                    <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/80 transition shadow-2xs">
-                      <i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-600"></i>
-                      <span>Access Preprint (DOI: ${p.doi || '10.5281/zenodo.23671072'}) →</span>
-                    </a>
+                ${(p.link || (p.liveLinks && p.liveLinks.length)) ? `
+                  <div class="pt-2 flex flex-wrap items-center gap-2">
+                    ${p.link ? `
+                      <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/80 transition shadow-2xs">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Access Preprint (DOI: ${p.doi || '10.5281/zenodo.24361829'}) →</span>
+                      </a>
+                    ` : ''}
+                    ${(p.liveLinks || []).map(ll => `
+                      <a href="${ll.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition shadow-2xs">
+                        <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-700"></i>
+                        <span>${ll.label} →</span>
+                      </a>
+                    `).join('')}
                   </div>
                 ` : ''}
               </div>
@@ -1265,43 +1253,43 @@ function renderEducationAndDistinctions(edu, certs, rec) {
       badge: "International Award",
       badgeColor: "text-emerald-800 bg-emerald-50 border-emerald-200/70",
       title: "INEX 2024",
-      award: "2nd Place · Silver Medal",
-      context: "Indian Innovators Association"
+      award: "Silver Medal · 2nd Place",
+      context: "150+ innovators from 15+ countries · IIA · 2D Haar classifier"
     },
     {
-      badge: "National Olympiad",
+      badge: "National Recognition",
       badgeColor: "text-indigo-800 bg-indigo-50 border-indigo-100",
       title: "SIPHO Physics Olympiad",
-      award: "National Rank 190 · Gold Medal",
-      context: "Physical Systems & Mechanics"
+      award: "National Rank 190",
+      context: "National-level recognition in physics"
     },
     {
-      badge: "National Olympiad",
+      badge: "National Recognition",
       badgeColor: "text-indigo-800 bg-indigo-50 border-indigo-100",
       title: "SIMO Mathematics Olympiad",
-      award: "National Rank 235 · Gold Medal",
-      context: "Analytical Problem Solving"
+      award: "National Rank 235",
+      context: "National-level recognition in mathematics"
     },
     {
-      badge: "University Athletics",
+      badge: "Inter-College Athletics",
       badgeColor: "text-indigo-800 bg-indigo-50 border-indigo-100",
-      title: "University Badminton",
-      award: "First Place · Gold Medal",
-      context: "Inter-university Doubles Champion"
+      title: "Inter-College Badminton Doubles",
+      award: "1st Place · Gold Medal",
+      context: "Inter-college athletics championship"
     },
     {
       badge: "Athletics & Leadership",
       badgeColor: "text-amber-800 bg-amber-50 border-amber-200/70",
       title: "Inter-School Kabaddi",
-      award: "First Place · Gold Medal",
-      context: "Inter-school Champion · Team Captain"
+      award: "1st Place · Gold Medal & Captain",
+      context: "Inter-school championship · Team Captain"
     },
     {
       badge: "Community & Outreach",
       badgeColor: "text-emerald-800 bg-emerald-50 border-emerald-200/70",
-      title: "Excellence in Community Service Award",
-      award: "Community Service & Outreach · 2026",
-      context: "Recognized for sustained community service, educational outreach, and local welfare initiatives."
+      title: "Excellence in Community Service Award (2026)",
+      award: "Hussaini Welfare Association",
+      context: "Recognized for 6+ years of educational mentorship and local healthcare outreach."
     }
   ];
 
@@ -1317,62 +1305,72 @@ function renderEducationAndDistinctions(edu, certs, rec) {
           </div>
           <div class="sm:text-right space-y-1">
             <span class="inline-block text-xs font-mono font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-full">
-              GPA: ${edu.gpa || edu.metrics}
+              ${edu.gpa || edu.metrics}
             </span>
             <div class="text-xs font-mono text-slate-500">${edu.period} • ${edu.location}</div>
           </div>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-sans">
-          <div>
-            <span class="font-mono text-slate-500 block text-xs">Graduation & Cumulative Record</span>
-            <span class="font-semibold text-slate-900">Bachelor of Technology in Information Technology</span>
+        <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-100 text-xs sm:text-sm text-slate-700 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-sans">
+          <div class="space-y-1">
+            <span class="font-mono text-slate-500 block text-[11px] uppercase tracking-wider">Research Interests</span>
+            <span class="font-semibold text-slate-900 block">${edu.researchInterests || 'Reliable & Explainable ML, Distribution Shift, Dynamical Systems, LLM Reasoning'}</span>
           </div>
-          <span class="font-mono text-xs font-bold text-sky-800 bg-white px-3 py-1.5 rounded-xl shadow-sm border border-slate-200/60 shrink-0">
-            ${edu.graduationDate || 'Graduated May 2025'}
-          </span>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span class="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/70">
+              ${edu.affiliation || 'Member, ACM'}
+            </span>
+            <span class="font-mono text-xs font-bold text-sky-800 bg-white px-3 py-1.5 rounded-xl shadow-sm border border-slate-200/60">
+              ${edu.graduationDate || 'Graduated May 2025'}
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- 2. Curated Professional Certifications (4 Selected Cards + CV Link) -->
+      <!-- 2. Certifications, Technical Trainings & Professional Affiliation -->
       <div class="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div class="flex items-center gap-2">
             <div class="text-xs font-mono uppercase tracking-wider text-slate-700 font-bold flex items-center gap-1.5">
               <i data-lucide="shield-check" class="w-3.5 h-3.5 text-sky-600"></i>
-              <span>Selected Certifications</span>
+              <span>Certifications, Technical Trainings & Affiliations</span>
             </div>
-            <span class="text-[10px] font-mono text-sky-800 font-bold px-2 py-0.5 rounded-full bg-sky-100/70">4 Selected Credentials</span>
           </div>
-          <button class="view-cv-btn text-xs font-mono font-semibold text-sky-700 hover:text-sky-900 flex items-center gap-1 transition">
-            <span>Additional credentials listed on Academic CV →</span>
+          <button class="view-cv-btn text-xs font-mono font-semibold text-sky-700 hover:text-sky-900 flex items-center gap-1 transition cursor-pointer">
+            <span>View Full Academic CV →</span>
           </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           ${certs ? certs.map(c => `
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-100 flex flex-col justify-between space-y-3 hover:border-sky-200 transition">
-              <div>
-                <span class="text-[10px] font-mono text-sky-700 font-bold uppercase block tracking-wider">${c.domain || 'Certification'}</span>
-                <h5 class="text-xs sm:text-sm font-bold text-slate-900 mt-1 leading-snug font-sans">${c.title || c.name}</h5>
+              <div class="space-y-1">
+                <span class="text-[10px] font-mono text-sky-700 font-bold uppercase block tracking-wider">${c.domain || 'Technical Training'}</span>
+                <h5 class="text-sm font-bold text-slate-900 leading-snug font-sans">${c.title || c.name} — <span class="text-sky-900">${c.issuer}</span></h5>
+                ${c.summary ? `<p class="text-xs text-slate-600 leading-relaxed font-sans pt-1">${c.summary}</p>` : ''}
               </div>
-              <div class="text-[11px] font-mono text-slate-500 pt-2 border-t border-slate-200/50 flex items-center justify-between">
-                <span>${c.issuer}</span>
+              <div class="text-[11px] font-mono text-slate-500 pt-2 border-t border-slate-200/50 flex items-center justify-between gap-2">
+                <span>${c.location || c.issuer}</span>
                 <span class="font-semibold text-slate-700">${c.year}</span>
               </div>
             </div>
           `).join("") : ''}
         </div>
+
+        <div class="p-3.5 px-4 rounded-xl bg-sky-50/60 border border-sky-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
+          <span class="font-semibold text-sky-950">Professional Affiliation: Member, Association for Computing Machinery (ACM)</span>
+          <span class="text-sky-800 font-medium">Active Member</span>
+        </div>
       </div>
 
-      <!-- 3. Distinctions & Achievements (Compact Cards, No Long Descriptions) -->
+      <!-- 3. Distinctions & Honors -->
       <div class="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-4">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
           <div class="text-xs font-mono text-indigo-800 uppercase tracking-wider font-bold flex items-center gap-1.5">
             <i data-lucide="trophy" class="w-4 h-4 text-indigo-600"></i>
-            <span>Distinctions & Achievements</span>
+            <span>Honors & Distinctions</span>
           </div>
-          <span class="text-xs font-mono text-slate-500">Scholastic, Athletic & Community Distinctions</span>
+          <span class="text-xs font-mono text-slate-500">Scholastic, Athletic & Community Honors</span>
         </div>
 
         <div class="distinctions-2x2-grid">
@@ -1404,10 +1402,10 @@ function renderAbout(about, lead) {
   const textContainer = document.getElementById("aboutTextContainer");
   if (textContainer) {
     const paragraphs = (about && about.paragraphs) ? about.paragraphs : [
-      "My interest in computational problem solving began with competitive mathematics and physics olympiads, where I developed an appreciation for formal mathematical structure and analytical problem solving.",
-      "At VNR Vignana Jyothi Institute of Engineering and Technology, this quantitative interest guided two undergraduate research projects: a spatial 2D-wavelet intrusion detection study and a second-order differential-equation investigation of early-warning signals in network traffic.",
-      "In industry, I worked on enterprise regulatory AI and cybersecurity at Thermo Fisher Scientific, and AI-driven market intelligence and real-time signal systems at Pulse Platform.",
-      "I am preparing for Fall 2027 MS/PhD study focused on mathematically grounded, reliable, and explainable intelligent systems."
+      "My interest in quantitative problem solving began with national-level physics and mathematics Olympiads (SIPHO Rank 190, SIMO Rank 235), which shaped my focus on mathematical rigor and empirical falsifiability.",
+      "As an Undergraduate Student Researcher at VNR Vignana Jyothi Institute of Engineering and Technology, I led the work behind our first-author 2026 Zenodo preprint evaluating a dual-pillar DDoS detection framework across CICDDoS2019, auditing temporal causality and ROC-AUC artifacts in ODE-inspired residual monitors alongside base-rate precision and false-positive trade-offs across 12 classifiers and 2D Haar pipelines.",
+      "In industry, I serve as an AI/ML Engineer at Pulsenow Platform, Inc., where I architected PulseSignals, a 3-agent adversarial LLM pipeline with an automated conflict Circuit Breaker and RSI-delta caching. At Thermo Fisher Scientific Pvt. Ltd., I also engineered a LangChain and Azure OpenAI regulatory RAG pipeline alongside medical-device cybersecurity threat modeling.",
+      "An ACM member and longtime Education & Outreach Lead at the Hussaini Welfare Association (6+ years), I am preparing for Fall 2027 MS/PhD study focused on Reliable & Explainable ML, Distribution Shift, Dynamical Systems, and LLM Reasoning."
     ];
 
     textContainer.innerHTML = `
@@ -1433,16 +1431,17 @@ function renderAbout(about, lead) {
         </div>
 
         <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-sans">
-          ${lead.description || 'Led sustained education and community initiatives across mentorship, healthcare, and environmental programs, mentoring 15 students over four consecutive years, coordinating health camps serving 200+ residents, and mobilizing 20+ volunteers for environmental initiatives.'}
+          ${lead.description || 'Mentored 15 students from low-income households over four consecutive years in mathematics, science, and exam preparation; organized free medical camps serving 200+ local residents and coordinated community environmental drives with 30+ volunteers.'}
         </p>
 
         <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
           <div class="meta-dot-row text-slate-700">
             <span class="font-bold text-slate-900">Scope:</span>
-            ${(lead.scope || ['6+ years of service', '15 students mentored', '200+ residents reached']).map(item => `
+            ${(lead.scope || ['15 students (4 yrs)', '200+ residents (medical camps)', '30+ volunteers']).map(item => `
               <span class="meta-dot-item font-medium text-slate-800">${item}</span>
             `).join("")}
           </div>
+          ${lead.affiliation ? `<span class="text-sky-800 font-semibold">${lead.affiliation}</span>` : ''}
         </div>
       </div>
     `;
@@ -1691,35 +1690,49 @@ function initCvModal(cvPath) {
   const viewBtns = document.querySelectorAll(".view-cv-btn");
   const closeBtns = document.querySelectorAll(".close-cv-btn");
 
+  function openCvModal() {
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.body.style.overflow = "hidden";
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
+
+  function closeCvModal() {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    document.body.style.overflow = "";
+  }
+
   viewBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
-      }
-    });
+    btn.addEventListener("click", openCvModal);
   });
 
   closeBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    });
+    btn.addEventListener("click", closeCvModal);
   });
 
   if (modal) {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
+        closeCvModal();
       }
     });
   }
+
+  // Global Escape handler across CV modal, benchmark modals, and mobile menu
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    closeCvModal();
+    ["waveletAllModelsModal", "odeTrajectoryModal", "mobileNavDrawer"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    });
+    document.body.style.overflow = "";
+  });
 }
 
 /* =========================================================================
